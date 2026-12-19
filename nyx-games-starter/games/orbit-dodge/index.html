@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Dodge</title>
+<style>html,body{margin:0;height:100%;background:#0b1026;overflow:hidden;font-family:system-ui,sans-serif;color:#e0f2fe}canvas{display:block;width:100%;height:100%}#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;pointer-events:none}#ui h1{margin:0;font-size:34px;letter-spacing:2px}#ui p{margin:0;opacity:.8}#hud{position:fixed;top:10px;left:14px;font-weight:600}</style></head>
+<body><canvas id="c"></canvas><div id="hud"></div><div id="ui"><h1>ORBIT DODGE</h1><p>Click, tap or press Space to switch orbit.</p><p>Dodge the rocks. Grab the stars.</p><p><b>Click to start</b></p></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),ui=document.getElementById('ui'),hud=document.getElementById('hud');
+let W,H,R1,R2,cx,cy,run=false,ang,ring,rocks,stars,score,best=+(localStorage.od||0),t0,spd;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;cx=W/2;cy=H/2;const m=Math.min(W,H);R1=m*.18;R2=m*.32}
+addEventListener('resize',size);size();
+function start(){ang=0;ring=0;rocks=[];stars=[];score=0;spd=1.6;t0=performance.now();run=true;ui.style.display='none'}
+function flip(){if(!run)return start();ring^=1}
+addEventListener('pointerdown',flip);addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();flip()}});
+function spawn(){const a=ang+Math.PI*(1+Math.random()*.6),r=Math.random()<.5?0:1;(Math.random()<.25?stars:rocks).push({a,r})}
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ x.fillStyle='rgba(11,16,38,.35)';x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(56,189,248,.25)';x.lineWidth=2;[R1,R2].forEach(r=>{x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()});
+ x.fillStyle='#fde68a';x.beginPath();x.arc(cx,cy,R1*.35,0,7);x.fill();
+ if(run){spd+=dt*.04;ang+=dt*spd;acc+=dt;if(acc>.9/spd){acc=0;spawn()}score+=dt*10;
+  const pr=ring?R2:R1,px=cx+Math.cos(ang)*pr,py=cy+Math.sin(ang)*pr;
+  x.fillStyle='#38bdf8';x.shadowColor='#38bdf8';x.shadowBlur=18;x.beginPath();x.arc(px,py,10,0,7);x.fill();x.shadowBlur=0;
+  const hit=o=>{const r=o.r?R2:R1;return Math.hypot(cx+Math.cos(o.a)*r-px,cy+Math.sin(o.a)*r-py)<20};
+  x.fillStyle='#f87171';rocks=rocks.filter(o=>{const r=o.r?R2:R1;x.beginPath();x.arc(cx+Math.cos(o.a)*r,cy+Math.sin(o.a)*r,11,0,7);x.fill();if(hit(o)){run=false}return ang-o.a<Math.PI*2.2});
+  x.fillStyle='#fde047';stars=stars.filter(o=>{const r=o.r?R2:R1;x.font='20px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('\u2605',cx+Math.cos(o.a)*r,cy+Math.sin(o.a)*r);if(hit(o)){score+=25;return false}return ang-o.a<Math.PI*2.2});
+  if(!run){best=Math.max(best,Math.floor(score));try{localStorage.od=best}catch(e){}ui.style.display='flex';ui.querySelector('h1').textContent='CRASHED';ui.querySelector('b').textContent='Score '+Math.floor(score)+'  -  click to try again'}
+ }
+ hud.textContent='Score '+Math.floor(score||0)+'   Best '+best;requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
