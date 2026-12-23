@@ -1,6 +1,16 @@
 {
  "games": [
   {
+   "id": "angry-bird",
+   "name": "Angry Bird",
+   "category": "Other"
+  },
+  {
+   "id": "basket-stars",
+   "name": "Basket Stars",
+   "category": "Other"
+  },
+  {
    "id": "orbit-dodge",
    "name": "Orbit Dodge",
    "category": "Arcade",
