@@ -21,7 +21,7 @@
    "category": "Other"
   },
   {
-   "id": "football bros",
+   "id": "football-bros",
    "name": "Football Bros",
    "category": "Other"
   },
@@ -33,6 +33,11 @@
   {
    "id": "gunspin",
    "name": "Gunspin",
+   "category": "Other"
+  },
+  {
+   "id": "level-devil",
+   "name": "Level Devil",
    "category": "Other"
   },
   {
